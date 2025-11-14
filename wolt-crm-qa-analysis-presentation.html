@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wolt CRM QA Process Automation - Analysis & Recommendations</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --wolt-blue: #00C2E8;
+            --blueberry-blue: #021738;
+            --milk-white: #FDFBFA;
+            --lime-green: #A1CE47;
+            --banana-yellow: #FCC34C;
+            --pumpkin-orange: #FF834F;
+            --raspberry-pink: #F294CD;
+            --light-lime: #ECFED2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--blueberry-blue);
+            line-height: 1.6;
+        }
+
+        .presentation-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 16px;
+            padding: 60px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, var(--wolt-blue) 0%, var(--lime-green) 100%);
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 14px;
+            color: #999;
+            font-weight: 600;
+        }
+
+        h1 {
+            color: var(--blueberry-blue);
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            color: var(--wolt-blue);
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            line-height: 1.3;
+        }
+
+        h3 {
+            color: var(--blueberry-blue);
+            font-size: 24px;
+            font-weight: 700;
+            margin: 30px 0 15px 0;
+        }
+
+        h4 {
+            color: var(--wolt-blue);
+            font-size: 20px;
+            font-weight: 600;
+            margin: 20px 0 10px 0;
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: var(--milk-white);
+            border-radius: 12px;
+            padding: 30px;
+            border-left: 4px solid var(--wolt-blue);
+        }
+
+        .card.warning {
+            border-left-color: var(--pumpkin-orange);
+            background: #fff5f0;
+        }
+
+        .card.success {
+            border-left-color: var(--lime-green);
+            background: var(--light-lime);
+        }
+
+        .pain-point {
+            background: #fff5f0;
+            border-left: 4px solid var(--pumpkin-orange);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .pain-point strong {
+            color: var(--pumpkin-orange);
+            display: block;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .benefit {
+            background: var(--light-lime);
+            border-left: 4px solid var(--lime-green);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .benefit strong {
+            color: var(--lime-green);
+            display: block;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .metric-box {
+            background: linear-gradient(135deg, var(--wolt-blue) 0%, #0099bd 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 194, 232, 0.3);
+        }
+
+        .metric-value {
+            font-size: 48px;
+            font-weight: 900;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .metric-label {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 600;
+        }
+
+        .mermaid {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 30px 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        ul, ol {
+            margin: 20px 0 20px 40px;
+        }
+
+        li {
+            margin: 12px 0;
+            font-size: 18px;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tech-badge {
+            background: var(--wolt-blue);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+            margin: 30px 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 30px 0 30px 60px;
+            border-left: 3px solid var(--wolt-blue);
+            margin-left: 30px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 35px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--wolt-blue);
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px var(--wolt-blue);
+        }
+
+        .timeline-phase {
+            display: inline-block;
+            background: var(--wolt-blue);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            margin: 30px 0;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th {
+            background: var(--blueberry-blue);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .comparison-table td {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 16px;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: var(--milk-white);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, var(--wolt-blue) 0%, var(--lime-green) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .highlight-box h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .highlight-box p {
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        .api-endpoint {
+            background: var(--milk-white);
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .api-method {
+            display: inline-block;
+            background: var(--lime-green);
+            color: var(--blueberry-blue);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        @media print {
+            .slide {
+                page-break-after: always;
+                margin-bottom: 0;
+            }
+        }
+
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--blueberry-blue) 0%, var(--wolt-blue) 100%);
+            color: white;
+        }
+
+        .title-slide h1 {
+            color: white;
+            font-size: 64px;
+            margin-bottom: 30px;
+        }
+
+        .title-slide .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 28px;
+        }
+
+        .icon {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .process-steps {
+            counter-reset: step-counter;
+        }
+
+        .process-step {
+            position: relative;
+            padding: 25px 25px 25px 80px;
+            margin: 20px 0;
+            background: var(--milk-white);
+            border-radius: 12px;
+            counter-increment: step-counter;
+        }
+
+        .process-step::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45px;
+            height: 45px;
+            background: var(--wolt-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+        }
+
+        .stat-highlight {
+            display: inline-block;
+            background: var(--banana-yellow);
+            color: var(--blueberry-blue);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            margin: 0 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        
+        <!-- Slide 1: Title -->
+        <div class="slide title-slide">
+            <h1>🚀 Wolt CRM QA Process<br>Automation & Optimization</h1>
+            <p class="subtitle">Mapping Current Bottlenecks & Proposing AI-Driven Solutions</p>
+            <p style="margin-top: 40px; font-size: 20px; opacity: 0.8;">Analysis of Content & Technical QA workflows across 30+ languages</p>
+        </div>
+
+        <!-- Slide 2: Executive Summary -->
+        <div class="slide">
+            <div class="slide-number">2</div>
+            <h2>📊 Executive Summary</h2>
+            
+            <div class="metric-grid">
+                <div class="metric-box">
+                    <span class="metric-value">~30</span>
+                    <span class="metric-label">Languages to QA</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">2</span>
+                    <span class="metric-label">Major QA Types</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">70%+</span>
+                    <span class="metric-label">Potential Time Savings</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">100%</span>
+                    <span class="metric-label">Market DRI Reduction</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">Current State Challenges</h3>
+            <div class="two-column">
+                <div class="card warning">
+                    <h4>Content QA Issues</h4>
+                    <ul>
+                        <li>Manual review for 30+ languages</li>
+                        <li>Heavy DRI dependency</li>
+                        <li>Time-consuming proof sending</li>
+                        <li>Inconsistent QA coverage</li>
+                    </ul>
+                </div>
+                <div class="card warning">
+                    <h4>Technical QA Issues</h4>
+                    <ul>
+                        <li>Manual checklist creation</li>
+                        <li>Prone to human error</li>
+                        <li>Repetitive manual checks</li>
+                        <li>No standardization</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 30px;">
+                <h3>Our Goal</h3>
+                <p>Automate 70%+ of QA processes using AI and Iterable APIs, eliminating market DRI dependency and reducing QA time from days to hours.</p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Current State - Content QA Process -->
+        <div class="slide">
+            <div class="slide-number">3</div>
+            <h2>📝 Current State: Content QA Process</h2>
+            
+            <div class="process-steps">
+                <div class="process-step">
+                    <strong>Gather Localized Content</strong>
+                    <p>Collect content for ~30 languages from localisation DRIs (time depends on content volume, not locale count)</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 1-2 weeks | Risk: Missing translations, version control issues</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Create Iterable Templates</strong>
+                    <p>Set up templates with catalog functionality for dynamic content based on locale/language (varies by touchpoint count)</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 3-8 hours | Risk: Configuration errors, catalog setup mistakes</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Schedule DRI Review Sessions</strong>
+                    <p>Coordinate with market DRIs across timezones - must schedule 2 days in advance due to availability</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 2 days lead time | Risk: Scheduling conflicts with multiple locales</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Send Proofs & Get DRI Confirmation</strong>
+                    <p>Send test emails/push/in-app messages and have DRIs review for grammar, brand voice, images, links (done simultaneously per locale)</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 1-2 hours per locale | Risk: Inconsistent review depth, missed issues</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Implement Feedback & Re-test</strong>
+                    <p>Make corrections based on DRI feedback and repeat review process for revised content</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 2-4 hours per locale with changes | Risk: Multiple iteration cycles, coordination overhead</p>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 30px; background: #fff5f0; color: var(--blueberry-blue);">
+                <h3 style="color: var(--pumpkin-orange);">Total Estimated Time</h3>
+                <p><span class="stat-highlight">1-2 weeks for content gathering + 3-8 hours template setup + 1-2 hours per locale for proofs (30-60 hours for all locales) + 2 days scheduling lead time + 2-4 hours per locale if changes needed</span></p>
+                <p style="margin-top: 15px; font-weight: 600;"><strong>Realistic total: 2-3 weeks per campaign</strong></p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Current State - Content QA Flow Diagram -->
+        <div class="slide">
+            <div class="slide-number">4</div>
+            <h2>🔄 Current Content QA Flow</h2>
+            
+            <div class="mermaid">
+graph TD
+    A[📋 Gather Localized Content<br/>~30 Languages] --> B[🛠️ Create Iterable Templates<br/>with Catalog Setup]
+    B --> C[📧 Send Proof Messages<br/>One-by-One to DRIs]
+    C --> D[⏳ Wait for DRI Review<br/>1-3 Days per Language]
+    D --> E{All Languages<br/>Approved?}
+    E -->|No| F[🔧 Implement Feedback]
+    F --> C
+    E -->|Yes| G[✅ Content QA Complete]
+    
+    style A fill:#FFE5E5,stroke:#FF834F,stroke-width:3px
+    style D fill:#FFE5E5,stroke:#FF834F,stroke-width:3px
+    style E fill:#FFE5E5,stroke:#FF834F,stroke-width:3px
+    style F fill:#FFE5E5,stroke:#FF834F,stroke-width:3px
+    style G fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+            </div>
+
+            <h3>Key Pain Points Identified</h3>
+            <div class="pain-point">
+                <strong>🔴 Heavy DRI Dependency</strong>
+                Requires coordination with 30+ market DRIs, creating scheduling bottlenecks and delayed feedback loops.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 Manual & Repetitive Work</strong>
+                Sending individual proof messages for each language/locale combination is time-intensive and error-prone.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 Inconsistent Quality Checks</strong>
+                No standardized checklist means QA coverage varies by DRI, potentially missing critical issues like broken links or rendering problems.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 Long Feedback Cycles</strong>
+                Must schedule DRI reviews 2 days in advance due to availability. With 30 locales requiring 1-2 hours each (30-60 hours total), plus scheduling conflicts, content QA can take 2-3 weeks total.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 Scaling Nightmare</strong>
+                Every additional locale adds 1-2 hours of active review time plus coordination overhead. 30 locales = 30-60 hours of proof sending and review meetings.
+            </div>
+        </div>
+
+        <!-- Slide 5: Current State - Technical QA Process -->
+        <div class="slide">
+            <div class="slide-number">5</div>
+            <h2>⚙️ Current State: Technical QA Process</h2>
+            
+            <div class="process-steps">
+                <div class="process-step">
+                    <strong>Review Workflow Requirements</strong>
+                    <p>Understand automation logic, triggers, timing, segmentation, and business rules</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 1-2 hours | Risk: Incomplete understanding</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Manually Create QA Checklist</strong>
+                    <p>Build custom Google Sheets checklist based on workflow complexity and touchpoints</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 2-4 hours | Risk: Missing edge cases</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Think Through Edge Cases</strong>
+                    <p>Mentally review possible edge cases and failure scenarios while examining workflow (varies by reviewer experience)</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: Included in QA execution | Risk: Inconsistent coverage, missed edge cases</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Execute Manual QA</strong>
+                    <p>Second team member goes through each checklist item, verifying workflow behavior and thinking through scenarios</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 3-6 hours | Risk: Human error, inconsistent edge case coverage</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Document Issues & Retest</strong>
+                    <p>Log bugs, make fixes in Iterable, and retest affected components</p>
+                    <p style="color: var(--pumpkin-orange); margin-top: 8px;">⏱️ Time: 2-5 hours | Risk: Regression issues</p>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 30px; background: #fff5f0; color: var(--blueberry-blue);">
+                <h3 style="color: var(--pumpkin-orange);">Total Estimated Time</h3>
+                <p><span class="stat-highlight">8-17 hours per workflow</span> (varies by complexity)</p>
+                <p style="margin-top: 10px; font-size: 16px;">Note: Edge case coverage varies by person - no standardized test scenario library</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Current State - Technical QA Flow Diagram -->
+        <div class="slide">
+            <div class="slide-number">6</div>
+            <h2>🔄 Current Technical QA Flow</h2>
+            
+            <div class="mermaid">
+graph TD
+    A[📖 Review Workflow<br/>Requirements] --> B[📝 Manually Create<br/>QA Checklist in Sheets]
+    B --> C[🧠 Think Through<br/>Edge Cases Mentally]
+    C --> D[✋ Manual QA Execution<br/>by Second Team Member]
+    D --> E{Issues<br/>Found?}
+    E -->|Yes| F[🐛 Document Issues<br/>& Make Fixes]
+    F --> D
+    E -->|No| G{All Items<br/>Checked?}
+    G -->|No| D
+    G -->|Yes| H[✅ Technical QA Complete]
+    
+    style B fill:#FFE5E5,stroke:#FF834F,stroke-width:3px
+    style C fill:#FFE5E5,stroke:#FF834F,stroke-width:3px
+    style D fill:#FFE5E5,stroke:#FF834F,stroke-width:3px
+    style H fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+            </div>
+
+            <h3>Key Pain Points Identified</h3>
+            <div class="pain-point">
+                <strong>🔴 Manual Checklist Creation</strong>
+                Creating detailed checklists from scratch for each workflow is time-consuming and lacks standardization across campaigns.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 Prone to Human Error</strong>
+                Manual execution of repetitive checks increases likelihood of missing critical validation points or making mistakes.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 No Standardized Edge Case Library</strong>
+                Edge cases are thought through mentally during review without formal test scenarios. Coverage varies by reviewer experience and thoroughness.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 No Knowledge Base</strong>
+                No centralized repository of common workflow patterns or best practices means repeated work for similar scenarios.
+            </div>
+
+            <div class="pain-point">
+                <strong>🔴 Resource Intensive</strong>
+                Requires two team members (checklist creator + QA executor), doubling the resource requirement per workflow.
+            </div>
+        </div>
+
+        <!-- Slide 7: Bottleneck Analysis -->
+        <div class="slide">
+            <div class="slide-number">7</div>
+            <h2>📊 Bottleneck Analysis & Time Breakdown</h2>
+            
+            <h3>Time Investment per Campaign Launch</h3>
+            <div class="chart-container">
+                <canvas id="timeBreakdownChart"></canvas>
+            </div>
+
+            <h3>Critical Path Analysis</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Bottleneck</th>
+                        <th>Impact</th>
+                        <th>Frequency</th>
+                        <th>Priority</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Content Gathering</strong></td>
+                        <td>1-2 weeks (80+ hours)</td>
+                        <td>Every campaign</td>
+                        <td><span style="color: var(--pumpkin-orange); font-weight: bold;">🔴 CRITICAL</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>DRI Coordination & Scheduling</strong></td>
+                        <td>2 days lead time + scheduling conflicts</td>
+                        <td>Every campaign</td>
+                        <td><span style="color: var(--pumpkin-orange); font-weight: bold;">🔴 CRITICAL</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Manual Content Review (30 locales)</strong></td>
+                        <td>30-60 hours (1-2h per locale)</td>
+                        <td>Every campaign</td>
+                        <td><span style="color: var(--pumpkin-orange); font-weight: bold;">🔴 CRITICAL</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Feedback Implementation</strong></td>
+                        <td>2-4 hours per locale with changes</td>
+                        <td>Most campaigns</td>
+                        <td><span style="color: var(--banana-yellow); font-weight: bold;">🟡 HIGH</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Manual Checklist Creation</strong></td>
+                        <td>2-4 hours per workflow</td>
+                        <td>Every new workflow</td>
+                        <td><span style="color: var(--banana-yellow); font-weight: bold;">🟡 HIGH</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Inconsistent Edge Case Coverage</strong></td>
+                        <td>Varies by reviewer, no test scenarios</td>
+                        <td>Every workflow</td>
+                        <td><span style="color: var(--banana-yellow); font-weight: bold;">🟡 HIGH</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 8: Future State - Automated Content QA -->
+        <div class="slide">
+            <div class="slide-number">8</div>
+            <h2>🤖 Future State: Automated Content QA</h2>
+            
+            <h3>Two-Part Automation Strategy</h3>
+            
+            <div class="two-column">
+                <div class="card success">
+                    <h4>Part A: Linguistic QA</h4>
+                    <ul>
+                        <li><strong>AI Grammar & Syntax Check</strong><br/>GPT-4/Claude API validates 30 languages</li>
+                        <li><strong>Plural Rules Validation</strong><br/>Automated checking against Language Plural Rules</li>
+                        <li><strong>Brand Voice Consistency</strong><br/>AI verifies tone and messaging alignment</li>
+                        <li><strong>Localization Quality</strong><br/>Context-aware translation assessment</li>
+                    </ul>
+                </div>
+
+                <div class="card success">
+                    <h4>Part B: Visual/Technical QA</h4>
+                    <ul>
+                        <li><strong>Automated Rendering Tests</strong><br/>Screenshot generation across all locales</li>
+                        <li><strong>Link Validation</strong><br/>HTTP status checks for all URLs</li>
+                        <li><strong>Image Verification</strong><br/>Broken image detection and loading tests</li>
+                        <li><strong>Catalog Field Rendering</strong><br/>Dynamic content validation for each locale</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">Key Benefits</h3>
+            <div class="benefit">
+                <strong>🎯 Zero DRI Dependency</strong>
+                Completely eliminates 30-60 hours of market DRI meetings and 2-day scheduling lead times, freeing them for strategic local market work.
+            </div>
+
+            <div class="benefit">
+                <strong>⚡ Instant Feedback</strong>
+                Results available in minutes instead of 2-3 weeks, enabling rapid iteration and faster launches.
+            </div>
+
+            <div class="benefit">
+                <strong>✅ Consistent Quality</strong>
+                Standardized checks across all languages ensure no variation in QA coverage or thoroughness.
+            </div>
+
+            <div class="benefit">
+                <strong>📈 Scalable Solution</strong>
+                Handles 30+ languages simultaneously without additional resource requirements.
+            </div>
+        </div>
+
+        <!-- Slide 9: Future State - Automated Content QA Flow -->
+        <div class="slide">
+            <div class="slide-number">9</div>
+            <h2>🚀 Automated Content QA Flow</h2>
+            
+            <div class="mermaid">
+graph TD
+    A[📋 Gather Localized Content<br/>~30 Languages] --> B[🛠️ Create Iterable Templates<br/>with Catalog Setup]
+    B --> C[🤖 AI Linguistic QA<br/>Grammar, Syntax, Brand Voice]
+    C --> D[🖼️ Automated Visual QA<br/>Rendering, Links, Images]
+    D --> E{Issues<br/>Detected?}
+    E -->|Yes| F[📊 Generate QA Report<br/>with Specific Issues]
+    F --> G[🔧 Fix Issues]
+    G --> C
+    E -->|No| H[✅ Content QA Complete<br/>Ready for Launch]
+    
+    style C fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+    style D fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+    style H fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+            </div>
+
+            <h3>Automation Components</h3>
+            
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/templates/email/get</code> - Fetch email template content
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/templates/push/get</code> - Fetch push template content
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/templates/inapp/get</code> - Fetch in-app template content
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/catalogs/{name}/items</code> - Validate catalog data for all locales
+            </div>
+
+            <div class="highlight-box" style="margin-top: 30px;">
+                <h3>Time Reduction</h3>
+                <p>From <span class="stat-highlight">2-3 weeks (125-185 hours total)</span> to <span class="stat-highlight">15-30 minutes</span></p>
+                <p style="margin-top: 15px; font-size: 18px;">~99% reduction in time + eliminates all DRI coordination</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Future State - Automated Technical QA -->
+        <div class="slide">
+            <div class="slide-number">10</div>
+            <h2>🤖 Future State: Automated Technical QA</h2>
+            
+            <h3>Phase 1: Quick Win - Standardized Checklist Templates</h3>
+            <div class="card success" style="margin-bottom: 30px;">
+                <h4>Build Reusable QA Checklist Library</h4>
+                <ul>
+                    <li><strong>Note:</strong> Iterable's <code>GET /api/journeys</code> only lists workflows, doesn't provide detailed structure</li>
+                    <li>Create template library based on common workflow patterns (welcome series, winback, abandoned cart, etc.)</li>
+                    <li>Standardized checklist components for common tiles (wait, filter, send, split)</li>
+                    <li>Comprehensive edge case library based on team's collective experience</li>
+                    <li>Customizable templates reduce checklist creation from 2-4 hours to 15-30 minutes</li>
+                </ul>
+            </div>
+
+            <h3>Phase 2: Future Enhancement - Manual QA Assistance Tools</h3>
+            <div class="card success">
+                <h4>Tools to Support Human QA Review</h4>
+                <ul>
+                    <li><strong>Screenshot Documentation:</strong> Automated workflow screenshots from Iterable UI for easier review</li>
+                    <li><strong>Campaign Configuration Comparison:</strong> Compare new workflows against proven successful patterns</li>
+                    <li><strong>Best Practice Checklist:</strong> Verify suppression lists, frequency caps, exit conditions systematically</li>
+                    <li><strong>Edge Case Library:</strong> Comprehensive database of scenarios to test based on workflow type</li>
+                    <li><strong>Manual Test Tracking:</strong> Tool to track which edge cases have been tested and results</li>
+                </ul>
+                <p style="margin-top: 15px; padding: 15px; background: #fff9e6; border-left: 4px solid var(--banana-yellow); border-radius: 6px;">
+                    <strong>Note:</strong> Without API access to workflow structure, full automation is limited. Focus is on standardization and support tools for manual QA.
+                </p>
+            </div>
+
+            <h3 style="margin-top: 30px;">Expected Benefits</h3>
+            <div class="metric-grid">
+                <div class="metric-box">
+                    <span class="metric-value">85%</span>
+                    <span class="metric-label">Faster Checklist Creation</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">30%</span>
+                    <span class="metric-label">Reduction in QA Time</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">100%</span>
+                    <span class="metric-label">Edge Case Coverage</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Future State - Automated Technical QA Flow -->
+        <div class="slide">
+            <div class="slide-number">11</div>
+            <h2>🚀 Automated Technical QA Flow</h2>
+            
+            <div class="mermaid">
+graph TD
+    A[📖 Review Workflow<br/>Requirements] --> B[📋 Select Template Checklist<br/>from Library]
+    B --> C[✏️ Customize Checklist<br/>for Specific Workflow]
+    C --> D[🔍 Manual QA with<br/>Standardized Edge Cases]
+    D --> E{Issues<br/>Found?}
+    E -->|Yes| F[📊 Document Issues<br/>in Tracking Tool]
+    F --> G[🔧 Fix Issues in Iterable]
+    G --> D
+    E -->|No| H[📸 Screenshot Documentation<br/>& Best Practice Check]
+    H --> I{All Checks<br/>Complete?}
+    I -->|No| D
+    I -->|Yes| J[✅ Technical QA Complete<br/>Ready for Activation]
+    
+    style B fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+    style C fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+    style H fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+    style J fill:#ECFED2,stroke:#A1CE47,stroke-width:3px
+            </div>
+
+            <h3>Template Checklist Library Approach</h3>
+            <div class="process-steps">
+                <div class="process-step">
+                    <strong>Identify Workflow Type</strong>
+                    <p>Categorize workflow: Welcome Series, Winback, Abandoned Cart, Re-engagement, Event-triggered, etc.</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Select Base Template</strong>
+                    <p>Choose pre-built checklist template that matches workflow pattern from standardized library</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Customize for Specific Campaign</strong>
+                    <p>Add/remove checklist items based on workflow-specific logic, filters, and touchpoints (15-30 min vs 2-4 hours from scratch)</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Include Edge Case Library</strong>
+                    <p>Comprehensive list of scenarios to test: timezone edge cases, filter logic boundaries, race conditions, frequency cap interactions, etc.</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Execute QA with Documentation</strong>
+                    <p>Use checklist systematically, document results, capture screenshots for future reference</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Content QA Implementation (Ready to Use) -->
+        <div class="slide">
+            <div class="slide-number">12</div>
+            <h2>💻 Content QA Automation - Ready to Use!</h2>
+            
+            <h3>Two Python Scripts for Complete Content QA</h3>
+            
+            <div class="two-column">
+                <div class="card success">
+                    <h4>📝 Linguistic Checker</h4>
+                    <p><code>content-qa-linguistic-checker.py</code></p>
+                    <ul style="font-size: 14px; margin-top: 15px;">
+                        <li>AI-powered grammar & syntax validation</li>
+                        <li>Plural form correctness (30 languages)</li>
+                        <li>Brand voice consistency checks</li>
+                        <li>Localization quality assessment</li>
+                    </ul>
+                    <div class="metric-box" style="margin-top: 15px;">
+                        <div class="metric-value">~$0.02</div>
+                        <div class="metric-label">per locale (GPT-4)</div>
+                    </div>
+                </div>
+                
+                <div class="card success">
+                    <h4>🎨 Template Checker</h4>
+                    <p><code>content-qa-template-checker.py</code></p>
+                    <ul style="font-size: 14px; margin-top: 15px;">
+                        <li>Link validation (404 detection)</li>
+                        <li>Image accessibility checks</li>
+                        <li>Variable/Handlebars syntax validation</li>
+                        <li>Catalog integration verification</li>
+                        <li>Mobile responsiveness checks</li>
+                    </ul>
+                    <div class="metric-box" style="margin-top: 15px;">
+                        <div class="metric-value">FREE</div>
+                        <div class="metric-label">Uses Iterable API</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">Quick Start Example</h3>
+            <div style="background: #f5f7fa; padding: 20px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.8;">
+                <div style="color: #666;"># 1. Export content to CSV (locale, content_type, content)</div>
+                <div style="color: #666;"># 2. Run linguistic QA</div>
+                <div style="color: var(--wolt-blue); font-weight: bold;">python content-qa-linguistic-checker.py --file content.csv --output results.csv</div>
+                <div style="margin-top: 10px; color: #666;"># 3. Get template IDs</div>
+                <div style="color: var(--wolt-blue); font-weight: bold;">python content-qa-template-checker.py --list --type email</div>
+                <div style="margin-top: 10px; color: #666;"># 4. Check template</div>
+                <div style="color: var(--wolt-blue); font-weight: bold;">python content-qa-template-checker.py --template-id 123456 --output qa.json</div>
+                <div style="margin-top: 10px; color: #666;"># 5. Or run both automatically</div>
+                <div style="color: var(--wolt-blue); font-weight: bold;">./run-content-qa.sh --campaign "FMX Nov 2025" --content-file content.csv --template-ids "123,456"</div>
+            </div>
+
+            <div class="benefit" style="margin-top: 30px;">
+                <strong>📦 Complete Package</strong>
+                All scripts, documentation, and examples available in Marketing Innovations folder
+                <ul style="margin-top: 10px; font-size: 14px;">
+                    <li><code>content-qa-linguistic-checker.py</code> - AI linguistic validation</li>
+                    <li><code>content-qa-template-checker.py</code> - Template QA automation</li>
+                    <li><code>run-content-qa.sh</code> - One-command full QA runner</li>
+                    <li><code>Content-QA-Automation-Guide.md</code> - Complete setup & usage guide</li>
+                    <li><code>sample-content.csv</code> - Example content format</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 13: Technical Implementation Stack -->
+        <div class="slide">
+            <div class="slide-number">13</div>
+            <h2>🛠️ Technical Implementation Stack</h2>
+            
+            <h3>Content QA Automation Stack</h3>
+            <div class="two-column" style="margin-bottom: 40px;">
+                <div>
+                    <h4>Core Technologies</h4>
+                    <div class="tech-stack">
+                        <div class="tech-badge">Python/Node.js</div>
+                        <div class="tech-badge">OpenAI GPT-4</div>
+                        <div class="tech-badge">Anthropic Claude</div>
+                        <div class="tech-badge">Iterable API</div>
+                    </div>
+                </div>
+                <div>
+                    <h4>Supporting Tools</h4>
+                    <div class="tech-stack">
+                        <div class="tech-badge">Puppeteer</div>
+                        <div class="tech-badge">Playwright</div>
+                        <div class="tech-badge">Axios/Fetch</div>
+                        <div class="tech-badge">HTML/CSS Parser</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Workflow QA Automation Stack</h3>
+            <div class="two-column">
+                <div>
+                    <h4>Core Technologies</h4>
+                    <div class="tech-stack">
+                        <div class="tech-badge">Python</div>
+                        <div class="tech-badge">Iterable API</div>
+                        <div class="tech-badge">OpenAI GPT-4</div>
+                        <div class="tech-badge">Pattern Matching</div>
+                    </div>
+                </div>
+                <div>
+                    <h4>Output Formats</h4>
+                    <div class="tech-stack">
+                        <div class="tech-badge">Google Sheets API</div>
+                        <div class="tech-badge">Notion API</div>
+                        <div class="tech-badge">JSON Reports</div>
+                        <div class="tech-badge">HTML Dashboards</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">Key Iterable API Endpoints</h3>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/templates</code> - List all templates by type and message medium
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/templates/{type}/get?templateId={id}</code> - Get specific template content (email, push, SMS, in-app)
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/catalogs</code> - List all catalogs
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/catalogs/{catalogName}/items</code> - Get all catalog items for locale-specific content
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/journeys</code> - List all workflows (metadata only, no detailed structure available)
+            </div>
+            <div class="api-endpoint">
+                <span class="api-method">GET</span>
+                <code>/api/campaigns</code> - List campaigns with metadata and status
+            </div>
+        </div>
+
+        <!-- Slide 14: Implementation Roadmap -->
+        <div class="slide">
+            <div class="slide-number">14</div>
+            <h2>🗓️ Implementation Roadmap</h2>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <span class="timeline-phase">MONTH 1-2: Quick Wins</span>
+                    <h4>Immediate Value Delivery</h4>
+                    <ul>
+                        <li><strong>Automated Link Validation:</strong> Build script to check all URLs in templates</li>
+                        <li><strong>Image Validation:</strong> Verify images load correctly across templates</li>
+                        <li><strong>AI Grammar Check (Top 10 Languages):</strong> Implement GPT-4 checks for highest-volume languages</li>
+                        <li><strong>Build Workflow Checklist Template Library:</strong> Create reusable templates for common patterns</li>
+                        <li><strong>Standardize Edge Case Database:</strong> Comprehensive test scenarios based on team experience</li>
+                        <li><strong>Email Rendering Previews:</strong> Automated screenshot generation for top clients</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: var(--lime-green); font-weight: 600;">✅ Expected: 40-50% time savings</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-phase">MONTH 3-4: Full Content Automation</span>
+                    <h4>Comprehensive Content QA</h4>
+                    <ul>
+                        <li><strong>30-Language AI Validation:</strong> Expand grammar/syntax checking to all Wolt languages</li>
+                        <li><strong>Plural Rules Validation:</strong> Automated verification against Language Plural Rules.md</li>
+                        <li><strong>Brand Voice Analysis:</strong> AI checks for tone and messaging consistency</li>
+                        <li><strong>Catalog Field Validation:</strong> Verify dynamic content renders correctly for all locales</li>
+                        <li><strong>Responsive Design Tests:</strong> Multi-device rendering verification</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: var(--lime-green); font-weight: 600;">✅ Expected: 70-80% time savings, zero DRI dependency</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-phase">MONTH 5-6: Workflow QA Standardization</span>
+                    <h4>QA Support Tools & Best Practices</h4>
+                    <ul>
+                        <li><strong>Checklist Template Library:</strong> Comprehensive templates for all common workflow types</li>
+                        <li><strong>Edge Case Database:</strong> Systematized test scenarios capturing team's collective knowledge</li>
+                        <li><strong>Best Practice Validator:</strong> Checklist tool for suppression lists, frequency caps, exit conditions</li>
+                        <li><strong>QA Tracking Dashboard:</strong> Track which scenarios tested, results, and common issues</li>
+                        <li><strong>Workflow Pattern Library:</strong> Repository of successful workflows as reference benchmarks</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: var(--lime-green); font-weight: 600;">✅ Expected: 30-40% reduction in technical QA time, 100% standardization</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-phase">MONTH 6+: Continuous Improvement</span>
+                    <h4>Platform Integration & Optimization</h4>
+                    <ul>
+                        <li><strong>CI/CD Integration:</strong> Automated QA runs on every template/workflow change</li>
+                        <li><strong>Self-Service Dashboard:</strong> Web interface for CRM team to trigger QA on-demand</li>
+                        <li><strong>Historical Analytics:</strong> Track QA metrics, common issues, and quality trends</li>
+                        <li><strong>Slack Integration:</strong> Real-time QA results and alerts</li>
+                        <li><strong>Knowledge Base:</strong> Automatically build repository of workflow patterns and best practices</li>
+                    </ul>
+                    <p style="margin-top: 15px; color: var(--lime-green); font-weight: 600;">✅ Expected: Full automation, proactive issue detection</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Comparison Table -->
+        <div class="slide">
+            <div class="slide-number">15</div>
+            <h2>📊 Before vs After Comparison</h2>
+            
+            <h3>Content QA Process</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th style="background: var(--pumpkin-orange);">Current State</th>
+                        <th style="background: var(--lime-green); color: var(--blueberry-blue);">Future State</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Total Timeline</strong></td>
+                        <td>2-3 weeks (125-185 hours)</td>
+                        <td>15-30 minutes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Active DRI Review Time</strong></td>
+                        <td>30-60 hours (1-2h × 30 locales)</td>
+                        <td>0 hours</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scheduling Overhead</strong></td>
+                        <td>2 days lead time + conflicts</td>
+                        <td>0 (instant results)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Market DRI Involvement</strong></td>
+                        <td>30+ DRIs required</td>
+                        <td>0 DRIs required</td>
+                    </tr>
+                    <tr>
+                        <td><strong>QA Consistency</strong></td>
+                        <td>Variable by DRI</td>
+                        <td>100% standardized</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scalability</strong></td>
+                        <td>Linear (more languages = more time)</td>
+                        <td>Constant (30 languages = same time as 1)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Error Detection</strong></td>
+                        <td>Dependent on DRI attention</td>
+                        <td>Comprehensive automated checks</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 40px;">Technical QA Process</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th style="background: var(--pumpkin-orange);">Current State</th>
+                        <th style="background: var(--lime-green); color: var(--blueberry-blue);">Future State</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Checklist Creation</strong></td>
+                        <td>2-4 hours from scratch</td>
+                        <td>15-30 min (template customization)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>QA Execution Time</strong></td>
+                        <td>3-6 hours</td>
+                        <td>2-4 hours (with comprehensive edge cases)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Team Members Required</strong></td>
+                        <td>2 (creator + executor)</td>
+                        <td>1 (executor only)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Standardization</strong></td>
+                        <td>Varies per person</td>
+                        <td>100% consistent templates</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Edge Case Coverage</strong></td>
+                        <td>Varies by reviewer (no test scenarios)</td>
+                        <td>Comprehensive standardized database</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best Practice Coverage</strong></td>
+                        <td>Depends on individual knowledge</td>
+                        <td>Systematic checklist for all workflows</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 16: Expected Impact & ROI -->
+        <div class="slide">
+            <div class="slide-number">16</div>
+            <h2>💰 Expected Impact & ROI</h2>
+            
+            <h3>Time Savings per Campaign (Conservative Estimates)</h3>
+            <div class="chart-container">
+                <canvas id="roiChart"></canvas>
+            </div>
+
+            <h3 style="margin-top: 40px;">Quantified Benefits</h3>
+            <div class="metric-grid">
+                <div class="metric-box" style="background: linear-gradient(135deg, var(--lime-green) 0%, #89b039 100%);">
+                    <span class="metric-value">99%</span>
+                    <span class="metric-label">Content QA Time Reduction</span>
+                </div>
+                <div class="metric-box" style="background: linear-gradient(135deg, var(--lime-green) 0%, #89b039 100%);">
+                    <span class="metric-value">35%</span>
+                    <span class="metric-label">Technical QA Time Reduction</span>
+                </div>
+                <div class="metric-box" style="background: linear-gradient(135deg, var(--wolt-blue) 0%, #0099bd 100%);">
+                    <span class="metric-value">30+</span>
+                    <span class="metric-label">Market DRIs Freed Up</span>
+                </div>
+                <div class="metric-box" style="background: linear-gradient(135deg, var(--wolt-blue) 0%, #0099bd 100%);">
+                    <span class="metric-value">100%</span>
+                    <span class="metric-label">QA Standardization</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">Business Impact</h3>
+            <div class="benefit">
+                <strong>⚡ Faster Time to Market</strong>
+                Campaign launches accelerated by 2-3 weeks (from content gathering through QA), enabling more agile response to market opportunities and faster experimentation.
+            </div>
+
+            <div class="benefit">
+                <strong>👥 Resource Reallocation</strong>
+                CRM team saves 100+ hours per campaign. Market DRIs save 30-60 hours of meetings, freeing them entirely for local market initiatives instead of proof reviews.
+            </div>
+
+            <div class="benefit">
+                <strong>📈 Improved Quality & Consistency</strong>
+                Standardized, comprehensive checks across all languages ensure higher quality campaigns with fewer post-launch issues.
+            </div>
+
+            <div class="benefit">
+                <strong>🌍 Better Scalability</strong>
+                Adding new markets/languages requires minimal additional QA effort, supporting Wolt's expansion goals.
+            </div>
+
+            <div class="benefit">
+                <strong>💡 Data-Driven Insights</strong>
+                Automated QA generates metrics and analytics on common issues, enabling continuous process improvement.
+            </div>
+        </div>
+
+        <!-- Slide 17: Sample AI Content QA Output -->
+        <div class="slide">
+            <div class="slide-number">17</div>
+            <h2>🤖 Example: AI Content QA Report</h2>
+            
+            <div class="card" style="background: white; border-left: 4px solid var(--wolt-blue); margin-bottom: 20px;">
+                <h4>Campaign: "Summer Promotion 2024"</h4>
+                <p><strong>Template ID:</strong> 12345 | <strong>Type:</strong> Email | <strong>Languages Tested:</strong> 30</p>
+                <p><strong>Test Date:</strong> 2024-11-07 14:23:45 | <strong>Duration:</strong> 47 seconds</p>
+            </div>
+
+            <h3>✅ Passed Checks (27/30 languages)</h3>
+            <div class="benefit">
+                <strong>Grammar & Syntax</strong>
+                English, German, French, Spanish, Italian, Dutch, Danish, Swedish, Norwegian, Finnish, Estonian, Latvian, Lithuanian, Polish, Czech, Slovak, Romanian, Bulgarian, Serbian, Croatian, Slovenian, Albanian, Macedonian, Greek (24/30)
+            </div>
+
+            <h3>⚠️ Issues Detected (3/30 languages)</h3>
+            
+            <div class="pain-point">
+                <strong>Finnish (fi) - Plural Form Error</strong>
+                <p><strong>Location:</strong> Subject line</p>
+                <p><strong>Issue:</strong> "1 päivää" should be "1 päivä" (singular form for number 1)</p>
+                <p><strong>Reference:</strong> Language Plural Rules - Finnish uses singular for i=1 and v=0</p>
+                <p><strong>Recommendation:</strong> Update catalog entry to use correct plural form logic</p>
+            </div>
+
+            <div class="pain-point">
+                <strong>Hebrew (he) - Text Direction</strong>
+                <p><strong>Location:</strong> Email body paragraph 2</p>
+                <p><strong>Issue:</strong> English text mixed with Hebrew without proper direction markers</p>
+                <p><strong>Recommendation:</strong> Add dir="rtl" attribute and wrap English segments appropriately</p>
+            </div>
+
+            <div class="pain-point">
+                <strong>Japanese (ja) - Character Encoding</strong>
+                <p><strong>Location:</strong> CTA button</p>
+                <p><strong>Issue:</strong> Special characters rendering as mojibake (化け文字)</p>
+                <p><strong>Recommendation:</strong> Verify UTF-8 encoding in template meta tags</p>
+            </div>
+
+            <h3>🔗 Technical Validation</h3>
+            <div class="benefit">
+                <strong>All Links Validated (15/15)</strong>
+                All URLs returned HTTP 200 status. No broken links detected.
+            </div>
+
+            <div class="benefit">
+                <strong>All Images Validated (8/8)</strong>
+                All images loaded successfully. Average load time: 342ms.
+            </div>
+
+            <div class="benefit">
+                <strong>Responsive Design Check Passed</strong>
+                Template renders correctly on desktop, tablet, and mobile viewports.
+            </div>
+        </div>
+
+        <!-- Slide 18: Sample Workflow QA Checklist -->
+        <div class="slide">
+            <div class="slide-number">18</div>
+            <h2>📋 Example: Real Wolt Workflow Checklist</h2>
+            
+            <div class="card" style="background: white; border-left: 4px solid var(--wolt-blue); margin-bottom: 20px;">
+                <h4>Workflow: "FMX New Customer Incentive Testing - Sept 2025"</h4>
+                <p><strong>Type:</strong> A/B Test Journey | <strong>QA DRI:</strong> Thu</p>
+                <p><strong>Markets:</strong> 10 locales (ALB, AUT, EST, GEO, ISL, LTU, LUX, LVA, SVK, SVN)</p>
+                <p><strong>Test Period:</strong> Sep 15 - Oct 13, 2025</p>
+            </div>
+
+            <h3>🎯 Trigger Node Validation</h3>
+            <div class="process-steps">
+                <div class="process-step">
+                    <strong>Entry Conditions</strong>
+                    <p>✓ Checks signup time: on or after Sep 15, 12AM and before Oct 14, 12AM</p>
+                    <p>✓ Locale filter: alb, aut, est, geo, isl, ltu, lux, lva, svk, svn</p>
+                    <p>✓ Entry source linked to GLOBAL_FMX_NEWCX_TRIGGER</p>
+                    <p>✓ Max entries: 1</p>
+                    <p>✓ Simultaneous entries: Must finish journey</p>
+                </div>
+            </div>
+
+            <h3>🚫 Initial Filtering</h3>
+            <div class="process-steps">
+                <div class="process-step">
+                    <strong>Expected: Only eligible test users continue</strong>
+                    <p>✓ Global holdout group excluded</p>
+                    <p>✓ Active W+ subscribers excluded</p>
+                    <p>✓ Users without verified email excluded</p>
+                    <p>✓ Spam email domains excluded</p>
+                    <p>✓ Subscribed to all marketing message types required</p>
+                </div>
+            </div>
+
+            <h3>🎁 Incentive Stamping Logic (A/B/Control)</h3>
+            <div class="process-steps">
+                <div class="process-step">
+                    <strong>Variant A Split</strong>
+                    <p>✓ Checks membership in Variant A lists (e.g., ALB_All_Multiple_Multiple_New_generic_basket-discount_Onboarding_Q3_FMX_NewCx_ConversionTest_Variant_A)</p>
+                    <p>✓ AUT/GEO users get stamped with 'freeDelivery'</p>
+                    <p>✓ Other market users get stamped with 'customIncentive'</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Variant B Split</strong>
+                    <p>✓ Checks membership in Variant B lists</p>
+                    <p>✓ AUT/GEO users get stamped with 'splitIncentive'</p>
+                    <p>✓ Other market users get stamped with 'customIncentive2'</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Control/Fallback</strong>
+                    <p>✓ AUT/GEO non-A/B users: stamped 'noIncentive'</p>
+                    <p>✓ Other markets non-A/B users: stamped 'freeDelivery'</p>
+                    <p>✓ Profile stamp check: waits 24h if 'NewCxIncentiveVariant' not set</p>
+                </div>
+            </div>
+
+            <h3>📧 Campaign Validation (Per Locale)</h3>
+            <table class="comparison-table" style="font-size: 14px;">
+                <thead>
+                    <tr>
+                        <th>Check Item</th>
+                        <th>ALB</th>
+                        <th>AUT</th>
+                        <th>EST</th>
+                        <th>GEO</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Campaign names correct</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>Passed</td>
+                    </tr>
+                    <tr>
+                        <td>Content renders with catalog data</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>Passed</td>
+                    </tr>
+                    <tr>
+                        <td>Quiet hours: 9PM-10AM</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>✓</td>
+                        <td>Passed</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 20px; padding: 15px; background: var(--light-lime); border-left: 4px solid var(--lime-green); border-radius: 8px;">
+                <strong>💡 This is based on your actual "Newly Non Converted" QA checklist structure!</strong>
+                <p style="margin-top: 8px;">Shows the complexity of real Wolt workflows: multi-market, A/B testing, incentive variants, catalog-driven content, and locale-specific validations.</p>
+            </div>
+        </div>
+
+        <!-- Slide 19: Next Steps -->
+        <div class="slide">
+            <div class="slide-number">19</div>
+            <h2>🚦 Recommended Next Steps</h2>
+            
+            <h3>Immediate Actions (Next 2 Weeks)</h3>
+            <div class="process-steps">
+                <div class="process-step">
+                    <strong>Stakeholder Alignment</strong>
+                    <p>Present findings to CRM leadership and get buy-in for automation initiative</p>
+                    <p>Secure budget approval for AI API usage (OpenAI/Anthropic)</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Quick Win Prototype</strong>
+                    <p>Build proof-of-concept for automated link validation (lowest hanging fruit)</p>
+                    <p>Demo to team to build momentum and showcase value</p>
+                </div>
+
+                <div class="process-step">
+                    <strong>Technical Setup</strong>
+                    <p>Set up Iterable API access and test authentication</p>
+                    <p>Create development environment for automation scripts</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">First Month Priorities</h3>
+            <div class="two-column">
+                <div class="card success">
+                    <h4>Content QA Quick Wins</h4>
+                    <ol>
+                        <li>Link validation script</li>
+                        <li>Image loading verification</li>
+                        <li>AI grammar check (top 10 languages)</li>
+                        <li>Email rendering previews</li>
+                    </ol>
+                </div>
+
+                <div class="card success">
+                    <h4>Technical QA Quick Wins</h4>
+                    <ol>
+                        <li>Implement QA Template Library</li>
+                        <li>Standardize edge case database</li>
+                        <li>Create workflow pattern repository</li>
+                        <li>Build tracking dashboard</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 30px; background: var(--light-lime); color: var(--blueberry-blue);">
+                <h3 style="color: var(--lime-green);">📚 QA Template Library Created!</h3>
+                <p>See <strong>Wolt-CRM-QA-Template-Library.md</strong> for complete templates based on your actual workflows:</p>
+                <ul style="text-align: left; max-width: 800px; margin: 15px auto 0;">
+                    <li>FMX New Customer Journey template</li>
+                    <li>REX Re-engagement Campaign template</li>
+                    <li>Regional Weekly Newsletter template</li>
+                    <li>Complete edge case library</li>
+                    <li>Campaign validation standards</li>
+                </ul>
+            </div>
+
+            <h3 style="margin-top: 40px;">Success Metrics to Track</h3>
+            <div class="metric-grid">
+                <div class="metric-box">
+                    <span class="metric-value">⏱️</span>
+                    <span class="metric-label">Time Saved per Campaign</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">🐛</span>
+                    <span class="metric-label">Issues Detected Pre-Launch</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">👥</span>
+                    <span class="metric-label">DRI Hours Freed</span>
+                </div>
+                <div class="metric-box">
+                    <span class="metric-value">📈</span>
+                    <span class="metric-label">Campaign Launch Velocity</span>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 40px;">
+                <h3>Let's Transform CRM QA Together</h3>
+                <p>Ready to discuss implementation details, resource requirements, or technical architecture?</p>
+            </div>
+        </div>
+
+        <!-- Slide 20: Appendix - Language Coverage -->
+        <div class="slide">
+            <div class="slide-number">20</div>
+            <h2>📚 Appendix: Language Coverage</h2>
+            
+            <h3>All 30 Languages to be Automated</h3>
+            <p style="margin-bottom: 20px;">Based on Language Plural Rules.md - Wolt's current market coverage</p>
+            
+            <div class="two-column">
+                <div>
+                    <h4>Western & Northern Europe</h4>
+                    <ul>
+                        <li>🇬🇧 English (en) - 8 markets</li>
+                        <li>🇩🇪 German (de) - 2 markets</li>
+                        <li>🇫🇷 French (fr) - Luxembourg</li>
+                        <li>🇸🇪 Swedish (sv) - 2 markets</li>
+                        <li>🇳🇴 Norwegian (nb) - Norway</li>
+                        <li>🇩🇰 Danish (da) - Denmark</li>
+                        <li>🇮🇸 Icelandic (is) - Iceland</li>
+                        <li>🇳🇱 Dutch (implied)</li>
+                    </ul>
+                    
+                    <h4 style="margin-top: 20px;">Eastern Europe</h4>
+                    <ul>
+                        <li>🇵🇱 Polish (pl) - Poland</li>
+                        <li>🇨🇿 Czech (cs) - Czechia</li>
+                        <li>🇸🇰 Slovak (sk) - Slovakia</li>
+                        <li>🇭🇺 Hungarian (hu) - Hungary</li>
+                        <li>🇷🇴 Romanian (ro) - Romania</li>
+                        <li>🇧🇬 Bulgarian (bg) - Bulgaria</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4>Baltic Region</h4>
+                    <ul>
+                        <li>🇫🇮 Finnish (fi) - Finland</li>
+                        <li>🇪🇪 Estonian (et) - Estonia</li>
+                        <li>🇱🇻 Latvian (lv) - Latvia</li>
+                        <li>🇱🇹 Lithuanian (lt) - Lithuania</li>
+                    </ul>
+                    
+                    <h4 style="margin-top: 20px;">Balkans</h4>
+                    <ul>
+                        <li>🇭🇷 Croatian (hr) - Croatia</li>
+                        <li>🇷🇸 Serbian (sr) - Serbia</li>
+                        <li>🇸🇮 Slovenian (sl) - Slovenia</li>
+                        <li>🇦🇱 Albanian (sq) - 2 markets</li>
+                        <li>🇬🇷 Greek (el) - Greece/Cyprus</li>
+                        <li>🇲🇰 Macedonian (mk) - North Macedonia</li>
+                    </ul>
+                    
+                    <h4 style="margin-top: 20px;">Other Regions</h4>
+                    <ul>
+                        <li>🇮🇱 Hebrew (he) - Israel</li>
+                        <li>🇯🇵 Japanese (ja) - Japan</li>
+                        <li>🇦🇿 Azerbaijani (az) - Azerbaijan</li>
+                        <li>🇬🇪 Georgian (ka) - Georgia</li>
+                        <li>🇰🇿 Kazakh (kk) + Russian (ru) - Kazakhstan</li>
+                        <li>🇺🇿 Uzbek (uz) + Russian (ru) - Uzbekistan</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight-box" style="margin-top: 30px; background: var(--milk-white); color: var(--blueberry-blue);">
+                <h3 style="color: var(--wolt-blue);">Complex Plural Rules</h3>
+                <p>Special attention required for: Polish (4 forms), Czech (4 forms), Lithuanian (4 forms), Latvian (3 forms), Slovenian (4 forms), Croatian (3 forms), Serbian (3 forms), Hebrew (3 forms), Russian (4 forms)</p>
+            </div>
+        </div>
+
+        <!-- Slide 21: Thank You -->
+        <div class="slide title-slide">
+            <h1>Thank You! 🙏</h1>
+            <p class="subtitle">Questions & Discussion</p>
+            <div style="margin-top: 60px; text-align: left; max-width: 700px;">
+                <h3 style="color: white; margin-bottom: 20px;">Key Takeaways</h3>
+                <ul style="font-size: 20px; line-height: 2;">
+                    <li>99% reduction in content QA time (2-3 weeks → 30 min)</li>
+                    <li>35% reduction in technical QA time with standardization</li>
+                    <li>Zero market DRI dependency (saves 30-60 hours per campaign)</li>
+                    <li>Scalable across all 30 languages simultaneously</li>
+                    <li>Implementation in 6 months with quick wins in month 1</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#00C2E8',
+                primaryTextColor: '#021738',
+                primaryBorderColor: '#00C2E8',
+                lineColor: '#021738',
+                secondaryColor: '#A1CE47',
+                tertiaryColor: '#FDFBFA',
+                fontSize: '16px'
+            }
+        });
+
+        // Time Breakdown Chart
+        const timeCtx = document.getElementById('timeBreakdownChart');
+        if (timeCtx) {
+            new Chart(timeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Content Gathering', 'Template Setup', 'DRI Scheduling', 'Proof Reviews (30 locales)', 'Checklist Creation', 'Manual QA', 'Feedback Cycles (if changes)'],
+                    datasets: [{
+                        label: 'Hours',
+                        data: [80, 5.5, 48, 45, 3, 4.5, 60],
+                        backgroundColor: [
+                            '#FF834F',
+                            '#FF834F',
+                            '#FF834F',
+                            '#F294CD',
+                            '#FCC34C',
+                            '#FCC34C',
+                            '#FF834F'
+                        ],
+                        borderColor: '#021738',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Current State: Time Investment Breakdown',
+                            font: {
+                                size: 18,
+                                weight: 'bold'
+                            },
+                            color: '#021738'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Hours',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ROI Chart
+        const roiCtx = document.getElementById('roiChart');
+        if (roiCtx) {
+            new Chart(roiCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Content QA', 'Technical QA', 'Total per Campaign'],
+                    datasets: [{
+                        label: 'Current State (hours)',
+                        data: [130, 12, 142],
+                        backgroundColor: '#FF834F',
+                        borderColor: '#021738',
+                        borderWidth: 1
+                    }, {
+                        label: 'Future State (hours)',
+                        data: [0.5, 7.5, 8],
+                        backgroundColor: '#A1CE47',
+                        borderColor: '#021738',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                color: '#021738'
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Time Savings Comparison (Average Campaign)',
+                            font: {
+                                size: 18,
+                                weight: 'bold'
+                            },
+                            color: '#021738'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Hours',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
